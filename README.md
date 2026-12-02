@@ -13,6 +13,14 @@ Dowser reads historical USGS topographic maps for oil and gas well symbols, chec
 
 Built at Cal Hacks 13.0 (Oct 23–25, 2026) for Kern County, California.
 
+## My part: the handheld firmware
+
+This is my fork of our team's Cal Hacks 13.0 project. The four of us worked on the whole project together, and I built all of its hardware and firmware.
+
+The handheld is an ESP32 running about 290 lines of Arduino C++ ([firmware/dowser_probe/dowser_probe.ino](firmware/dowser_probe/dowser_probe.ino)). It averages 16 ADC samples per reading, shows the value on a 128x64 SSD1306 OLED over I2C, and posts a reading every second over token-authenticated HTTPS to the Convex backend. Slow Wi-Fi was freezing the screen, so I moved networking into its own FreeRTOS task pinned to core 0. When Wi-Fi fails completely, the device falls back to one JSON line per sample over USB serial, and a small Python bridge ([serial_bridge.py](firmware/serial_bridge.py)) forwards those readings to the backend. The screen also shows whether the last send worked or why it failed, so problems are visible in the field. I tested it end to end on the real device.
+
+The demo input is a potentiometer standing in for a methane sensor, as explained below.
+
 ## How we use Convex
 Convex is the whole backend: schema, queries, mutations, an internal action for briefs, and file storage for field photos.
 The ESP32 handheld posts readings to a Convex HTTP action, and auto-confirm runs in the same mutation.
